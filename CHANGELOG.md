@@ -16,6 +16,8 @@ Templates and the plugin each have their own
   failed first start, and no longer promises UI5 projects.
 - Pull requests now test each Template and check its version. Publishing runs
   only from `main` in `cbs-consulting/container-templates`.
+- Pull requests need a changelog line or the label "no changelog".
+- `AGENTS.md` tells coding agents how to work in this repository.
 
 ### Removed
 

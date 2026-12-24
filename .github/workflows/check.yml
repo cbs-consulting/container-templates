@@ -1,6 +1,6 @@
 # Checks pull requests, and tests them again in the merge queue on top of main and the pull
-# requests queued ahead of them. "Test templates" and "Check versions" are the required
-# checks in the branch rule for main, so change the rule too if you rename them.
+# requests queued ahead of them. The branch rule for main requires "Test", which covers both
+# jobs, and "Changelog entry" from changelog.yml. Change the rule too if you rename them.
 
 name: Check Dev Container Templates
 
@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
+  templates:
     name: Test templates
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -66,3 +66,26 @@ jobs:
         run: |
           diff <(jq -S 'del(."$schema")' plugin.json) \
             <(jq -S 'del(."$schema")' .claude-plugin/plugin.json)
+
+  # The single check that the branch rule requires, named like the one in the other
+  # cbs-consulting repositories. always() makes it run, and fail, when a job above fails or is
+  # cancelled; a skipped required check would count as passing.
+  test:
+    name: Test
+    needs: [templates, versions]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check the results of all jobs
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "::error::A required job did not succeed."
+              exit 1
+            fi
+          done

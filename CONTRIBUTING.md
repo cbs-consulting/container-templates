@@ -1,7 +1,8 @@
 # Contributing
 
 Thank you for helping to improve the cbs Dev Container Templates. This guide
-explains how to propose a change.
+explains how to propose a change. The rules that CI enforces are collected in
+[AGENTS.md](AGENTS.md); they apply to people and coding agents alike.
 
 By taking part in this project you agree to follow our
 [Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem, follow the
@@ -51,9 +52,11 @@ you start so we can agree on the approach.
    The skill ships as a plugin with two manifests, `plugin.json` and
    `.claude-plugin/plugin.json`. If you change the skill or a manifest, bump
    the `version` in both, and keep them identical apart from `$schema`.
-   Add a line about a change that users notice under "Unreleased" in
-   [CHANGELOG.md](CHANGELOG.md).
-7. Open a pull request against `main` and fill in the template.
+7. Add a line under "Unreleased" in [CHANGELOG.md](CHANGELOG.md) that describes
+   the change for users. A pull request that changes nothing a user notices,
+   such as a CI or documentation fix, gets the label "no changelog" instead.
+   Dependabot pull requests need neither.
+8. Open a pull request against `main` and fill in the template.
 
 Pull requests are merged through a merge queue. Once the checks pass and the
 pull request is approved, choose **Merge when ready**: GitHub tests it on top
@@ -61,7 +64,9 @@ of `main` and the pull requests queued ahead of it, and merges it when the
 checks pass there too. You don't have to update your branch with `main`
 first.
 
-Two checks run on every pull request and again in the merge queue:
+Every pull request needs two checks, which also run in the merge queue:
+**Changelog entry** (step 7) and **Test**. **Test** passes when both of these
+jobs pass:
 
 - **Test templates** starts each Template in an empty folder and checks what it
   creates. It runs `test/<template>.sh`, so a new Template needs such a script.
