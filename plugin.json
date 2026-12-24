@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "container-templates",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Starts new SAP BTP projects from the cbs Dev Container Templates and helps when the container or the generator does not start.",
   "author": {
     "name": "cbs Corporate Business Solutions Unternehmensberatung GmbH",

@@ -1,6 +1,6 @@
-# Publishes Dev Container Templates to the GitHub Container Registry (GHCR) on every push
-# to main. Pull requests and the merge queue run the job without logging in or publishing,
-# so nothing reaches GHCR before it is merged.
+# Publishes the Dev Container Templates to the GitHub Container Registry (GHCR) on every
+# push to main. A manual run republishes main. Forks don't publish. Pull requests and the
+# merge queue are checked in check.yml, which has no access to the registry.
 
 name: Publish Dev Container Templates
 
@@ -8,38 +8,43 @@ on:
   push:
     branches:
       - main
-  pull_request:
-    branches:
-      - main
-  # The merge queue tests each pull request on top of main and the pull requests queued
-  # ahead of it, and waits for the required checks on that commit.
-  merge_group:
   workflow_dispatch:
+
+permissions: {}
+
+# One run at a time, so an older commit can't move `latest` after a newer one.
+concurrency:
+  group: publish
+  cancel-in-progress: false
 
 jobs:
   publish:
     name: Publish to GHCR
+    if: github.repository == 'cbs-consulting/container-templates' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      packages: write
       contents: read
+      packages: write
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
+      # Keep this version the same as in check.yml.
       - name: Install @devcontainers/cli
-        run: npm install -g @devcontainers/cli
+        run: npm install -g @devcontainers/cli@0.93.0
 
       - name: Log in to GHCR
-        if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
 
       - name: Publish templates
-        if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
         run: |
           devcontainer templates publish \
             --registry ghcr.io \

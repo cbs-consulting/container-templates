@@ -1,11 +1,17 @@
 {
-	"name": "SAP BTP Generator",
-	"image": "mcr.microsoft.com/devcontainers/base:debian",
-	"features": {
-		"ghcr.io/devcontainers/features/node:2": {
-			"version": "lts"
-		},
-		"ghcr.io/cbs-consulting/container-features/cap-dev-stack:1": {}
-	},
-	"postCreateCommand": "npm install -g yo @cbs-consulting/generator-btp && yo @cbs-consulting/btp && echo '✅ Setup complete. Run \"Dev Containers: Rebuild Container\" in the command palette now to switch to your project environment.'"
+  "name": "SAP BTP Generator",
+  "image": "mcr.microsoft.com/devcontainers/base:trixie",
+  "features": {
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "24"
+    },
+    "ghcr.io/cbs-consulting/container-features/cap-dev-stack:1": {}
+  },
+  // Runs once, when the container is created.
+  "onCreateCommand": "npm install -g yo@8 @cbs-consulting/generator-btp@1",
+  // Runs each time the container is opened, so a cancelled generator starts again. It does
+  // nothing once the generator has replaced this file, which it recognises by the text
+  // "cbs-btp-generator-template". The generator only gets --force, which overwrites files
+  // without asking, if the folder has no files of its own.
+  "postAttachCommand": "is_template() { grep -qs cbs-btp-generator-template .devcontainer/devcontainer.json; }; if ! is_template; then echo 'Your project is set up. Rebuild the container to switch to its own environment.'; else force=--force; if ls -A | grep -qvxE '[.](devcontainer|git|github|DS_Store)'; then force=; fi; if [ ! -t 0 ]; then echo \"The generator asks questions and needs a terminal. Open one in this container, run this command, then rebuild the container: yo @cbs-consulting/btp $force\"; else yo @cbs-consulting/btp $force || echo '⚠️ The generator did not finish. If it shows an error above, fix that first.'; if is_template; then echo \"⚠️ This folder has no project environment yet, so do not rebuild the container. The generator starts again when you reopen the container. To start it now, run: yo @cbs-consulting/btp $force\"; else echo '✅ Your project environment is ready. Rebuild the container to switch to it. VS Code: \"Dev Containers: Rebuild Container\" in the command palette. Dev Container CLI, on your computer: devcontainer up --workspace-folder . --remove-existing-container'; fi; fi; fi"
 }

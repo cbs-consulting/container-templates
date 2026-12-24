@@ -1,5 +1,5 @@
 name: Bug report
-description: A Template does not apply, build or start as expected.
+description: A Template does not apply, build or start as expected, or the agent skill does not work.
 labels: [bug]
 body:
   - type: textarea
@@ -13,7 +13,7 @@ body:
     id: reproduce
     attributes:
       label: Steps to reproduce
-      description: How you applied the Template (VS Code, Dev Container CLI or copied manually) and the options you chose.
+      description: How you applied the Template (VS Code, Dev Container CLI, coding agent or copied manually) and the options you chose.
       placeholder: |
         1. devcontainer templates apply --template-id ghcr.io/cbs-consulting/container-templates/btp-generator --workspace-folder .
         2. devcontainer up --workspace-folder .
@@ -22,19 +22,20 @@ body:
   - type: dropdown
     id: template
     attributes:
-      label: Template
+      label: Affected part
       options:
         - btp-generator
+        - Agent skill (plugin)
         - Not sure
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Template version
-      description: The version tag you applied, or the `version` in the Template's `devcontainer-template.json`.
+      label: Version
+      description: If you know it, the Template version tag you applied or the version of the installed plugin. Leave it empty otherwise.
     validations:
-      required: true
+      required: false
   - type: input
     id: environment
     attributes:

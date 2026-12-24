@@ -27,13 +27,17 @@ you start so we can agree on the approach.
    for the format.
 4. Bump the `version` in the Template's `devcontainer-template.json`, following
    [Semantic Versioning](https://semver.org/).
-5. Test the Template in a temporary folder. Copy its `.devcontainer/` folder
-   there and start the container:
+5. Test the Template in a new temporary folder each time. The Dev Container
+   CLI reuses the container of a folder it has started before, so a second run
+   in the same folder does not test your change. Copy the Template's
+   `.devcontainer/` folder there and start the container:
 
    ```sh
-   mkdir -p /tmp/template-test
-   cp -r src/<template>/.devcontainer /tmp/template-test/
-   devcontainer up --workspace-folder /tmp/template-test
+   # A subfolder, because `cds init` rejects the dot in names that mktemp creates.
+   test_dir="$(mktemp -d)/template-test"
+   mkdir "$test_dir"
+   cp -r src/<template>/.devcontainer "$test_dir/"
+   devcontainer up --workspace-folder "$test_dir"
    ```
 
    If the Template has options, replace their `${templateOption:...}`
@@ -43,6 +47,12 @@ you start so we can agree on the approach.
    behaves. Update the agent skill in
    [`skills/container-templates/SKILL.md`](skills/container-templates/SKILL.md)
    too, so coding agents know about the new Template or behaviour.
+
+   The skill ships as a plugin with two manifests, `plugin.json` and
+   `.claude-plugin/plugin.json`. If you change the skill or a manifest, bump
+   the `version` in both, and keep them identical apart from `$schema`.
+   Add a line about a change that users notice under "Unreleased" in
+   [CHANGELOG.md](CHANGELOG.md).
 7. Open a pull request against `main` and fill in the template.
 
 Pull requests are merged through a merge queue. Once the checks pass and the
@@ -51,8 +61,22 @@ of `main` and the pull requests queued ahead of it, and merges it when the
 checks pass there too. You don't have to update your branch with `main`
 first.
 
-Dependabot's minor and patch updates are approved and queued automatically
-once their checks pass; major updates wait for a maintainer.
+Two checks run on every pull request and again in the merge queue:
+
+- **Test templates** starts each Template in an empty folder and checks what it
+  creates. It runs `test/<template>.sh`, so a new Template needs such a script.
+  You can run it yourself where Docker and the Dev Container CLI are installed.
+- **Check versions** fails if a Template changed but its `version` did not, or if
+  that version is already published. It also fails if the two plugin manifests
+  differ.
+
+After the merge, the new version is published to
+`ghcr.io/cbs-consulting/container-templates`. Only `main` of this repository is
+published, never a fork or another branch.
+
+Dependabot opens pull requests for new versions of the actions and Dev Container
+Features. A maintainer reviews and queues them like any other pull request. If
+one changes a Template, bump the Template's `version` in it first.
 
 ## Commit messages
 
